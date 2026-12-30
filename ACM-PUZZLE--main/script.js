@@ -146,6 +146,59 @@ function setWheel(k) {
   $("preview").textContent = caesar($("cipherText").dataset.text, -wheelShift);
 }
 
+// Score: each level starts at 100, plus up to 50 for speed.
+const SCORE_KEY = "acm-cipher-breach-lab-score";
+const HINT_COST = 25, MISS_COST = 10, SPEED_BONUS = 50, LOWEST = 10;
+let hintUsed = false, misses = 0, startedAt = 0;
+let points = {}; // level name -> points earned
+let best = 0;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(SCORE_KEY) || "null");
+  if (saved?.points && typeof saved.points === "object") {
+    for (const p of PUZZLES) points[p.name] = Number(saved.points[p.name]) || 0;
+  }
+  // A best score only counts for the same number of levels.
+  if (saved?.levels === PUZZLES.length) best = Number(saved.best) || 0;
+} catch { /* Storage may be unavailable. */ }
+function saveScore() {
+  try { localStorage.setItem(SCORE_KEY, JSON.stringify({ levels: PUZZLES.length, points, best })); } catch {}
+}
+
+function levelPoints() {
+  const seconds = (performance.now() - startedAt) / 1000;
+  const speed = Math.max(0, SPEED_BONUS - Math.floor(seconds / 3)); // one point less every 3 seconds
+  return Math.max(LOWEST, 100 + speed - (hintUsed ? HINT_COST : 0) - misses * MISS_COST);
+}
+function totalPoints() {
+  return PUZZLES.slice(0, cleared).reduce((sum, p) => sum + (points[p.name] || 0), 0);
+}
+function showScore() {
+  $("scoreNow").textContent = totalPoints();
+  $("scoreBest").textContent = best || "none yet";
+}
+function startScoring() {
+  hintUsed = false;
+  misses = 0;
+  startedAt = performance.now();
+  showScore();
+}
+function awardPoints() {
+  const earned = levelPoints();
+  points[PUZZLES[current].name] = earned;
+  saveScore();
+  showScore();
+  log(`+${earned} points.`, "ok");
+}
+function finishScoring() {
+  const total = totalPoints();
+  const isBest = total > best;
+  if (isBest) best = total;
+  saveScore();
+  showScore();
+  log(`Final score: ${total}.${isBest ? " New best!" : ""}`, "ok");
+}
+
 // Progress and status
 function buildTrack() {
   const track = $("track");
@@ -201,6 +254,7 @@ function loadPuzzle(i) {
   $("finish").classList.remove("show");
 
   setWheel(0);
+  startScoring();
   setStatus("Door locked");
   updateProgress();
   log(`Zone ${i + 1} online. Door lock engaged: ${p.name}.`, "sys");
@@ -236,6 +290,7 @@ function decrypt() {
     $("proceed").classList.add("show");
     setStatus("Door unlocked", true);
     log("Cipher broken. Access granted.", "ok");
+    awardPoints();
     updateProgress();
   } else {
     result.className = "result show bad";
@@ -243,10 +298,12 @@ function decrypt() {
     glitch($("cipherText"));
     glitch(document.querySelector("#mission .card"), 420);
     log("Decryption failed. Check your shift and try again.", "bad");
+    misses++;
   }
 }
 
 function completeMission() {
+  finishScoring();
   if (FINAL_PAGE_URL) { window.location.href = FINAL_PAGE_URL; return; }
   $("mission").style.display = "none";
   $("finish").classList.add("show");
@@ -297,6 +354,7 @@ $("answer").addEventListener("keydown", e => { if (e.key === "Enter") decrypt();
 $("hintBtn").addEventListener("click", () => {
   const show = $("hint").classList.toggle("show");
   $("hintBtn").textContent = show ? "Hide hint" : "Show hint";
+  if (show && !solved) hintUsed = true;
   if (show && !solved) log("Hint accessed.", "sys");
 });
 $("minus").addEventListener("click", () => setWheel(wheelShift - 1));
@@ -317,6 +375,8 @@ $("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset all saved mission progress?")) return;
   try { localStorage.removeItem(SAVE_KEY); } catch {}
   current = 0; cleared = 0; solved = false;
+  points = {};
+  saveScore();
   loadPuzzle(0);
   log("Mission reset. All zones are locked again.", "sys");
 });
