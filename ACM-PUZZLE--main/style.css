@@ -185,6 +185,8 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 @media (max-width: 640px) { .pods { display: none; } }
 
 /* ---------- Controls row ---------- */
+.score { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin-right: auto; font: 500 .9rem var(--mono); color: var(--muted); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.score b { color: var(--ice); font-weight: 600; }
 .stats { display: flex; justify-content: flex-end; margin: 12px 0 0; }
 
 /* ---------- Door progress ---------- */
