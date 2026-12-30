@@ -201,6 +201,8 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .node.active i { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 16px rgba(52,240,255,.55), inset 0 0 8px rgba(52,240,255,.25); }
 .node.done i { background: rgba(52,240,255,.85); border-color: var(--cyan-soft); color: #02141a; box-shadow: 0 0 14px rgba(52,240,255,.5); }
 .node.done { color: var(--ice); }
+/* Eight labels do not fit on a phone. The level is also shown on the puzzle card. */
+@media (max-width: 760px) { .node span { display: none; } }
 
 /* ---------- Panels ---------- */
 .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; transition: opacity .42s var(--ease), transform .52s var(--ease); }

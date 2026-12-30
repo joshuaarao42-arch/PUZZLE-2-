@@ -9,6 +9,12 @@ const PUZZLES = [
     hint: "This shift is exactly halfway around the 26-letter alphabet. Applying it twice returns the original." },
   { name: "Server bay",       level: "Supervisor", shift: 11, plain: "THE SIGNAL IS HIDDEN IN PLAIN SIGHT",
     hint: "No shift given. Spot the two-letter word: IS was encrypted as TD. How far did I move?" },
+  { name: "Vent shaft",       level: "Specialist", shift: 19, plain: "NEVER ENTER THE SEALED CHAMBER",
+    hint: "No shift given. E is the most used letter in this message. Find the most used letter above and line it up with E." },
+  { name: "Reactor hall",     level: "Manager",    shift: 15, plain: "KEEP THE REACTOR COLD",
+    hint: "The shift is 3 in the afternoon on a 24-hour clock." },
+  { name: "Quarantine ward",  level: "Warden",     shift: 22, plain: "DO NOT WAKE THE SPECIMEN IN THE DARK",
+    hint: "No shift given. One three-letter word appears twice, and it is the most common word in English." },
   { name: "Control room",     level: "Director",   shift: 9,  plain: "WELCOME TO ACM USTP CDO",
     hint: "Count the letters in ACM, then multiply by 3." }
 ];
@@ -69,12 +75,14 @@ const SAVE_KEY = "acm-cipher-breach-progress-v1";
 function readSave() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-    if (!saved || saved.version !== 1) return null;
-    return saved;
+    // Version 1 saves had five zones. Zones 5 to 7 are new, so anyone past
+    // zone 4 continues at the first door they have not opened yet.
+    if (saved?.version === 1) return { cleared: Math.min(Number(saved.cleared) || 0, 4) };
+    return saved?.version === 2 ? saved : null;
   } catch { return null; }
 }
 function writeSave() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 1, cleared })); }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 2, cleared })); }
   catch { /* Storage may be unavailable in private browsing. */ }
 }
 const savedProgress = readSave();
