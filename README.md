@@ -17,6 +17,7 @@ Enter the laboratory, solve the encrypted codes, and breach the containment syst
 - **Progress Tracking** – Monitor completed levels through the mission progress indicator.
 - **Automatic Progress Saving** – Your progress is saved locally using browser Local Storage.
 - **Interactive Terminal** – Displays system messages and gameplay feedback.
+- **Sound Effects** – Plays short sounds for the dial, answers, and doors, with an on/off button that remembers your choice.
 - **Sci-Fi Visual Effects** – Features animated backgrounds, glitch effects, and a laboratory-inspired interface.
 - **Responsive Design** – Designed to work across desktop and mobile screen sizes.
 
