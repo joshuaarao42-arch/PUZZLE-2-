@@ -13,6 +13,7 @@ Enter the laboratory, solve the encrypted codes, and breach the containment syst
 - **Caesar Cipher Encryption** – Decode messages using different letter-shifting techniques.
 - **Interactive Decoder Wheel** – Rotate the cipher dial to experiment with different shift values.
 - **Hints System** – Receive clues to help solve difficult puzzles.
+- **Score** – Earn 100 points per zone plus up to 50 for speed. A hint costs 25 and each wrong answer costs 10. Your best full run is saved.
 - **Progress Tracking** – Monitor completed levels through the mission progress indicator.
 - **Automatic Progress Saving** – Your progress is saved locally using browser Local Storage.
 - **Interactive Terminal** – Displays system messages and gameplay feedback.
