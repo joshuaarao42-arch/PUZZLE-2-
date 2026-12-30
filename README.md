@@ -9,7 +9,7 @@ Enter the laboratory, solve the encrypted codes, and breach the containment syst
 
 ## 🚀 Features
 
-- **Five Progressive Levels** – Complete five challenges with increasing difficulty, from Intern to Director.
+- **Eight Progressive Levels** – Complete eight challenges with increasing difficulty, from Intern to Director.
 - **Caesar Cipher Encryption** – Decode messages using different letter-shifting techniques.
 - **Interactive Decoder Wheel** – Rotate the cipher dial to experiment with different shift values.
 - **Hints System** – Receive clues to help solve difficult puzzles.
@@ -27,7 +27,7 @@ Enter the laboratory, solve the encrypted codes, and breach the containment syst
 4. Enter your decoded message in the answer field.
 5. Click **Decrypt** to check your answer.
 6. If correct, the next door will unlock.
-7. Complete all five zones to finish the mission.
+7. Complete all eight zones to finish the mission.
 
 **Controls:**
 - `+` / `−` – Increase or decrease the decoder shift.
