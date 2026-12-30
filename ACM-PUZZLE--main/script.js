@@ -63,6 +63,7 @@ let current = 0;
 let solved = false;
 let cleared = 0;
 let wheelShift = 0;
+let advancing = false; // true while the next level is opening
 const SAVE_KEY = "acm-cipher-breach-progress-v1";
 
 function readSave() {
@@ -175,6 +176,7 @@ function setStatus(text, ok) {
 function loadPuzzle(i) {
   current = i;
   solved = false;
+  advancing = false;
   const p = PUZZLES[i];
   const encrypted = caesar(p.plain, p.shift);
 
@@ -271,6 +273,9 @@ function continueToNextLevel() {
 
 // Finish and unlock
 function proceed() {
+  // A second click or Enter during the transition would skip a level.
+  if (!solved || advancing) return;
+  advancing = true;
   const overlay = $("overlay");
   const last = current === PUZZLES.length - 1;
   $("overlayText").textContent = last ? "Opening final containment doors..." : `Opening door to zone ${current + 2}...`;
