@@ -83,6 +83,50 @@ if (savedProgress) {
 }
 current = Math.min(cleared, PUZZLES.length - 1);
 
+// Sound, made in the browser so there are no files to load
+const SOUND_KEY = "acm-cipher-breach-sound";
+// Each note: pitch in Hz, start and length in seconds, wave, and where the pitch slides to.
+const SOUNDS = {
+  tick:   [[880, 0, .035, "square"]],
+  ok:     [[523, 0, .12, "triangle"], [659, .1, .12, "triangle"], [784, .2, .24, "triangle"]],
+  bad:    [[190, 0, .28, "sawtooth", 90]],
+  door:   [[70, 0, 1.1, "sawtooth", 170], [340, .9, .2, "sine", 680]],
+  finish: [[523, 0, .18, "triangle"], [659, .16, .18, "triangle"], [784, .32, .18, "triangle"], [1047, .48, .6, "triangle"]]
+};
+let soundOn = true;
+try { soundOn = localStorage.getItem(SOUND_KEY) !== "off"; } catch { /* Storage may be unavailable. */ }
+let audio = null;
+
+function play(name) {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!soundOn || !Context) return;
+  // Browsers only allow sound after a click or key press, so this starts late on purpose.
+  audio ??= new Context();
+  if (audio.state === "suspended") audio.resume().catch(() => {});
+  for (const [pitch, start, length, wave, slideTo] of SOUNDS[name]) {
+    const from = audio.currentTime + start, to = from + length;
+    const note = audio.createOscillator(), volume = audio.createGain();
+    note.type = wave;
+    note.frequency.setValueAtTime(pitch, from);
+    if (slideTo) note.frequency.exponentialRampToValueAtTime(slideTo, to);
+    volume.gain.setValueAtTime(.0001, from);
+    volume.gain.exponentialRampToValueAtTime(.05, from + .01);
+    volume.gain.exponentialRampToValueAtTime(.0001, to);
+    note.connect(volume).connect(audio.destination);
+    note.start(from);
+    note.stop(to);
+  }
+}
+function showSound() { $("soundBtn").textContent = soundOn ? "Sound: on" : "Sound: off"; }
+$("soundBtn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch {}
+  showSound();
+  play("tick");
+});
+for (const id of ["minus", "plus"]) $(id).addEventListener("click", () => play("tick"));
+showSound();
+
 // Terminal
 const term = $("term");
 const queue = [];
@@ -231,6 +275,7 @@ function decrypt() {
     $("cipherText").classList.add("decoded");
     scramble($("cipherText"), PUZZLES[current].plain, 800);
     glitch($("cipherText"));
+    play("ok");
     $("answer").disabled = true;
     $("decryptBtn").disabled = true;
     $("proceed").classList.add("show");
@@ -240,6 +285,7 @@ function decrypt() {
   } else {
     result.className = "result show bad";
     scramble(result, "ACCESS DENIED", 400);
+    play("bad");
     glitch($("cipherText"));
     glitch(document.querySelector("#mission .card"), 420);
     log("Decryption failed. Check your shift and try again.", "bad");
@@ -253,6 +299,7 @@ function completeMission() {
   $("finish").classList.remove("doors-opening");
   void $("finish").offsetWidth;
   $("finish").classList.add("doors-opening");
+  play("finish");
   writeSave();
   setStatus("Mission complete", true);
   log("All zones cleared. Mission page unlocked (demo).", "ok");
@@ -278,6 +325,7 @@ function proceed() {
   advancing = true;
   const overlay = $("overlay");
   const last = current === PUZZLES.length - 1;
+  play("door");
   $("overlayText").textContent = last ? "Opening final containment doors..." : `Opening door to zone ${current + 2}...`;
   overlay.classList.remove("opening");
   overlay.classList.add("show");
@@ -324,6 +372,7 @@ document.addEventListener("keydown", e => {
   if (e.target === $("answer")) return;
   if (e.key === "ArrowLeft") setWheel(wheelShift - 1);
   if (e.key === "ArrowRight") setWheel(wheelShift + 1);
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") play("tick");
 });
 
 // Drifting dust in the lab light
